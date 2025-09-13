@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Konjugasi Kata Kerja Jepang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            touch-action: manipulation;
+            background-color: #111827; /* Dark background */
+            background-image: 
+                linear-gradient(rgba(129, 140, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(129, 140, 248, 0.05) 1px, transparent 1px);
+            background-size: 2rem 2rem;
+        }
+        .card {
+            background-color: rgba(31, 41, 55, 0.5); /* Semi-transparent dark card */
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background-color: #6366f1; /* Neon Indigo */
+            color: white;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:hover {
+            background-color: #818cf8;
+            box-shadow: 0 0 20px rgba(129, 140, 248, 0.7);
+        }
+        .btn-option {
+            background-color: #374151; /* Darker gray for options */
+            color: #d1d5db;
+            border: 1px solid #4b5563;
+            width: 100%;
+        }
+        .btn-option:hover {
+            background-color: #4b5563;
+            border-color: #6366f1;
+        }
+        .btn-option.correct {
+            background-color: #10b981;
+            color: white;
+            border-color: #34d399;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        .btn-option.incorrect {
+            background-color: #ef4444;
+            color: white;
+            border-color: #f87171;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: rgba(55, 65, 81, 0.7);
+            border-radius: 0.75rem;
+            border: 1px solid #4b5563;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .checkbox-label:hover {
+            border-color: #6366f1;
+        }
+        .checkbox-label input:checked ~ span {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+        .checkbox-label input:checked {
+            background-color: #6366f1;
+            border-color: #818cf8;
+        }
+        input[type="checkbox"] {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #6b7280;
+            border-radius: 0.375rem;
+            margin-right: 0.75rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        input[type="checkbox"]:checked::before {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 0.75rem;
+        }
+        .feedback {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+        .feedback.correct {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .feedback.incorrect {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        #loader {
+            border: 5px solid #374151;
+            border-top: 5px solid #6366f1;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Flashcard styles */
+        .flashcard-container {
+            perspective: 1000px;
+        }
+        .flashcard {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard-front, .flashcard-back {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        .is-flipped {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div id="app-container" class="w-full max-w-2xl mx-auto">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="card text-center">
+            <div id="loader" class="mx-auto mb-4"></div>
+            <h2 class="text-xl font-bold text-gray-300">Memuat data kata kerja...</h2>
+            <p class="text-gray-400 mt-2">Mohon tunggu sebentar.</p>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="card hidden">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-white tracking-wider" style="font-family: 'Noto Sans JP', sans-serif;">練習モード</h1>
+                <p class="text-lg text-indigo-300 mt-2">Pilih kategori untuk memulai latihan.</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-200">1. Pilih Golongan (グループ)</h3>
+                    <div id="verb-groups" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <label class="checkbox-label"><input type="checkbox" value="Godan" checked> <span>Godan (I)</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="Ichidan" checked> <span>Ichidan (II)</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="Irregular" checked> <span>Irregular (III)</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="group-all"> <span>Semua</span></label>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-200">2. Pilih Bentuk (活用形)</h3>
+                    <div id="verb-forms" class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <label class="checkbox-label"><input type="checkbox" value="jisho" checked> <span>Jisho</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="te" checked> <span>Te</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="ta" checked> <span>Ta</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="nai" checked> <span>Nai</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="form-all"> <span>Semua</span></label>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-semibold mb-3 text-gray-200">3. Pilih Jenis Latihan</h3>
+                    <div id="quiz-types" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <label class="checkbox-label"><input type="checkbox" value="conjugation" checked> <span>Pilihan Ganda</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="typing" checked> <span>Mengetik</span></label>
+                        <label class="checkbox-label"><input type="checkbox" value="flashcard" checked> <span>Flashcard</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="type-all"> <span>Semua</span></label>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="start-btn" class="btn btn-primary w-full text-lg mt-8">Mulai Latihan!</button>
+            <p id="setup-error" class="text-red-400 text-center mt-4 font-medium hidden"></p>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="card hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div id="progress" class="text-lg font-semibold text-gray-300"></div>
+                <button id="quit-btn" class="text-sm font-semibold text-gray-400 hover:text-indigo-300">Keluar</button>
+            </div>
+
+            <div id="question-container" class="text-center">
+                <!-- Question content will be injected here -->
+            </div>
+            
+            <div id="feedback-container">
+                 <!-- Feedback message will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const setupScreen = document.getElementById('setup-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const startBtn = document.getElementById('start-btn');
+            const quitBtn = document.getElementById('quit-btn');
+            const verbGroupsContainer = document.getElementById('verb-groups');
+            const verbFormsContainer = document.getElementById('verb-forms');
+            const quizTypesContainer = document.getElementById('quiz-types');
+            const progressText = document.getElementById('progress');
+            const questionContainer = document.getElementById('question-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const setupError = document.getElementById('setup-error');
+
+            let allVerbs = [];
+            let currentQuizVerbs = [];
+            let currentQuestion = {};
+            let questionIndex = 0;
+            let totalQuestions = 0;
+            let activeQuizTypes = [];
+
+            const DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRY_rH63ziqUOeQ1qxGpwfpYZRHFSEplxzwt2vxzlUIJDy-9NBctNAYVG-oZBUIVmuO3fBZvaqYUn4J/pub?gid=1414439308&single=true&output=csv';
+
+            async function loadData() {
+                try {
+                    const response = await fetch(DATA_URL);
+                    if (!response.ok) throw new Error(`Network response was not ok: ${response.statusText}`);
+                    
+                    const csvText = await response.text();
+                    const rows = csvText.trim().split(/\r?\n/);
+                    
+                    allVerbs = rows.slice(1).map(row => {
+                        const values = row.split(',').map(v => v.trim());
+                        
+                        let groupName = '';
+                        switch(values[1]) {
+                            case '1': groupName = 'Godan'; break;
+                            case '2': groupName = 'Ichidan'; break;
+                            case '3': groupName = 'Irregular'; break;
+                            default: groupName = 'Unknown';
+                        }
+
+                        return {
+                            golongan: groupName,
+                            masu: values[2],
+                            english: values[3],
+                            jisho: values[4],
+                            te: values[5],
+                            ta: values[6],
+                            nai: values[7]
+                        };
+                    }).filter(v => v.masu && v.golongan !== 'Unknown');
+
+                    if(allVerbs.length === 0) {
+                        throw new Error("No valid verbs were parsed from the data source.");
+                    }
+                    
+                    loadingScreen.classList.add('hidden');
+                    setupScreen.classList.remove('hidden');
+                } catch (error) {
+                    console.error('Failed to load verb data:', error);
+                    loadingScreen.innerHTML = `<h2 class="text-xl font-bold text-red-400">Gagal memuat data.</h2><p class="text-gray-400 mt-2">Pastikan koneksi internet Anda stabil dan coba muat ulang halaman.</p>`;
+                }
+            }
+
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function startQuiz() {
+                const selectedGroups = Array.from(verbGroupsContainer.querySelectorAll('input[type="checkbox"]:checked:not(#group-all)')).map(cb => cb.value);
+                const selectedForms = Array.from(verbFormsContainer.querySelectorAll('input[type="checkbox"]:checked:not(#form-all)')).map(cb => cb.value);
+                activeQuizTypes = Array.from(quizTypesContainer.querySelectorAll('input[type="checkbox"]:checked:not(#type-all)')).map(cb => cb.value);
+
+                if (selectedGroups.length === 0 || selectedForms.length === 0 || activeQuizTypes.length === 0) {
+                    setupError.textContent = 'Harap pilih minimal satu golongan, satu bentuk, dan satu jenis latihan.';
+                    setupError.classList.remove('hidden');
+                    return;
+                }
+                
+                let filteredVerbs = allVerbs.filter(verb => verb.golongan && selectedGroups.includes(verb.golongan));
+                
+                if (filteredVerbs.length === 0) {
+                    setupError.textContent = 'Tidak ada kata kerja yang cocok dengan pilihan Anda.';
+                    setupError.classList.remove('hidden');
+                    return;
+                }
+
+                currentQuizVerbs = shuffleArray(filteredVerbs);
+                totalQuestions = currentQuizVerbs.length;
+                questionIndex = 0;
+
+                setupError.classList.add('hidden');
+                setupScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                
+                generateQuestionAtIndex(questionIndex);
+            }
+
+            function generateQuestionAtIndex(index) {
+                if (index < 0 || index >= totalQuestions) return;
+
+                questionIndex = index;
+                updateProgress();
+
+                currentQuestion.verb = currentQuizVerbs[questionIndex];
+                
+                const selectedForms = Array.from(verbFormsContainer.querySelectorAll('input[type="checkbox"]:checked:not(#form-all)')).map(cb => cb.value);
+                const randomQuizType = shuffleArray([...activeQuizTypes])[0];
+                currentQuestion.form = shuffleArray(selectedForms)[0];
+
+                feedbackContainer.innerHTML = '';
+
+                switch (randomQuizType) {
+                    case 'typing':
+                        displayTypingQuestion();
+                        break;
+                    case 'flashcard':
+                        displayFlashcardQuestion();
+                        break;
+                    case 'conjugation':
+                    default:
+                        displayConjugationQuestion();
+                        break;
+                }
+            }
+
+            function displayConjugationQuestion() {
+                const { verb, form } = currentQuestion;
+                const correctAnswer = verb[form];
+                const options = new Set([correctAnswer]);
+
+                // --- Generate Tricky Distractors ---
+                const stem = verb.masu.slice(0, -2); // Corrected: remove ます (2 characters)
+
+                // Type 1: Apply Ichidan rule to a Godan verb (common mistake)
+                if (verb.golongan === 'Godan') {
+                    if (form === 'nai') options.add(stem + 'ない');
+                    else if (form === 'te') options.add(stem + 'て');
+                    else if (form === 'ta') options.add(stem + 'た');
+                    else if (form === 'jisho') options.add(stem + 'る');
+                } 
+                // Type 2: Apply a Godan rule to an Ichidan verb (common mistake)
+                else if (verb.golongan === 'Ichidan') {
+                    const baseStem = stem.slice(0, -1);
+                    const lastKana = stem.slice(-1);
+                    const e_to_a = { 'え':'あ', 'け':'か', 'せ':'さ', 'て':'た', 'ね':'な', 'へ':'は', 'め':'ま', 'れ':'ら', 'げ':'が', 'ぜ':'ざ', 'で':'だ', 'べ':'ば', 'ぺ':'ぱ' };
+                    const e_to_u = { 'え':'う', 'け':'く', 'せ':'す', 'て':'つ', 'ね':'ぬ', 'へ':'ふ', 'め':'む', 'れ':'る', 'げ':'ぐ', 'ぜ':'ず', 'で':'づ', 'べ':'ぶ', 'ぺ':'ぷ' };
+                    
+                    if (form === 'nai' && e_to_a[lastKana]) {
+                        options.add(baseStem + e_to_a[lastKana] + 'ない');
+                    }
+                    else if (form === 'jisho' && e_to_u[lastKana]) {
+                         options.add(baseStem + e_to_u[lastKana]);
+                    }
+                }
+                
+                // Type 3: Another common mistake for Godan `nai` form (potential form mixup)
+                if (verb.golongan === 'Godan' && form === 'nai') {
+                    const baseStem = stem.slice(0, -1);
+                    const lastKana = stem.slice(-1);
+                    const i_to_e = { 'い':'え', 'き':'け', 'し':'せ', 'ち':'て', 'に':'ね', 'ひ':'へ', 'み':'め', 'り':'れ', 'ぎ':'げ', 'じ':'ぜ', 'ぢ':'で', 'び':'べ', 'ぴ':'ぺ' };
+                    if(i_to_e[lastKana]){
+                        options.add(baseStem + i_to_e[lastKana] + 'ない');
+                    }
+                }
+
+                // --- Fill remaining options with other real verbs ---
+                let attempts = 0;
+                while (options.size < 4 && attempts < allVerbs.length) {
+                    const randomVerb = allVerbs[Math.floor(Math.random() * allVerbs.length)];
+                    const randomOption = randomVerb[form];
+                    if (randomOption && !options.has(randomOption)) {
+                        options.add(randomOption);
+                    }
+                    attempts++;
+                }
+                
+                const finalOptions = Array.from(options);
+
+                while (finalOptions.length < 4 && attempts < allVerbs.length * 2) {
+                    const randomVerb = allVerbs[Math.floor(Math.random() * allVerbs.length)];
+                    const randomOption = randomVerb[form];
+                    if (randomOption && !finalOptions.includes(randomOption)) {
+                        finalOptions.push(randomOption);
+                    }
+                    attempts++;
+                }
+                
+                questionContainer.innerHTML = `
+                    <p class="text-lg text-indigo-300 mb-2">Bentuk <span class="font-bold text-indigo-200 uppercase">${form}</span> dari kata kerja:</p>
+                    <h2 class="text-5xl font-bold text-white my-6" style="font-family: 'Noto Sans JP', sans-serif;">${verb.masu}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${shuffleArray(finalOptions).map(opt => `<button class="btn btn-option text-xl p-4" data-answer="${opt}">${opt || '???'}</button>`).join('')}
+                    </div>
+                `;
+                document.querySelectorAll('.btn-option').forEach(btn => btn.addEventListener('click', () => checkAnswer(btn.dataset.answer, correctAnswer, btn)));
+            }
+
+            function displayTypingQuestion() {
+                const { verb, form } = currentQuestion;
+                const correctAnswer = verb[form];
+                questionContainer.innerHTML = `
+                    <p class="text-lg text-indigo-300 mb-2">Ketik bentuk <span class="font-bold text-indigo-200 uppercase">${form}</span> dari:</p>
+                    <h2 class="text-5xl font-bold text-white my-6" style="font-family: 'Noto Sans JP', sans-serif;">${verb.masu}</h2>
+                    <input type="text" id="typing-input" class="w-full max-w-sm mx-auto p-3 text-2xl text-center bg-gray-700 border-2 border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 placeholder-gray-500" placeholder="Jawaban..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <button id="check-typing-btn" class="btn btn-primary w-full max-w-sm mx-auto mt-4 text-lg">Periksa</button>
+                `;
+                const input = document.getElementById('typing-input');
+                const checkBtn = document.getElementById('check-typing-btn');
+                const submitAnswer = () => { if (input.value.trim() !== '') checkAnswer(input.value.trim(), correctAnswer, checkBtn); };
+                checkBtn.addEventListener('click', submitAnswer);
+                input.addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+                input.focus();
+            }
+
+            function displayFlashcardQuestion() {
+                const { verb } = currentQuestion;
+                questionContainer.innerHTML = `
+                    <p class="text-lg text-indigo-300 mb-2">Apa arti dari kata kerja berikut?</p>
+                    <div class="flashcard-container w-full max-w-md mx-auto h-48 my-6">
+                        <div id="flashcard" class="flashcard relative w-full h-full cursor-pointer">
+                            <div class="flashcard-front absolute w-full h-full flex items-center justify-center rounded-lg bg-gray-700 border border-gray-600 p-4">
+                                <h2 class="text-5xl font-bold text-white" style="font-family: 'Noto Sans JP', sans-serif;">${verb.masu}</h2>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full flex items-center justify-center rounded-lg bg-indigo-600 p-4">
+                                <h2 class="text-4xl font-bold text-white text-center">${verb.english}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center items-center space-x-4 w-full max-w-md mx-auto mt-4">
+                        <button id="flashcard-prev-btn" class="btn btn-primary flex-1">Kembali</button>
+                        <button id="flashcard-flip-btn" class="btn btn-primary flex-1">Lihat Arti</button>
+                        <button id="flashcard-next-btn" class="btn btn-primary flex-1">Lanjut</button>
+                    </div>
+                `;
+
+                const flashcard = document.getElementById('flashcard');
+                const flipBtn = document.getElementById('flashcard-flip-btn');
+                const nextBtn = document.getElementById('flashcard-next-btn');
+                const prevBtn = document.getElementById('flashcard-prev-btn');
+
+                const flipCard = () => {
+                    flashcard.classList.toggle('is-flipped');
+                    flipBtn.textContent = flashcard.classList.contains('is-flipped') ? 'Lihat Soal' : 'Lihat Arti';
+                };
+
+                flipBtn.addEventListener('click', flipCard);
+                flashcard.addEventListener('click', flipCard); 
+                
+                nextBtn.addEventListener('click', () => {
+                    const nextIndex = (questionIndex + 1) % totalQuestions;
+                    generateQuestionAtIndex(nextIndex);
+                });
+                prevBtn.addEventListener('click', () => {
+                    const prevIndex = (questionIndex - 1 + totalQuestions) % totalQuestions;
+                    generateQuestionAtIndex(prevIndex);
+                });
+            }
+
+            function checkAnswer(userAnswer, correctAnswer, element) {
+                document.querySelectorAll('.btn-option, #check-typing-btn').forEach(el => el.disabled = true);
+                if (document.getElementById('typing-input')) document.getElementById('typing-input').disabled = true;
+
+                if (userAnswer === correctAnswer) {
+                    feedbackContainer.innerHTML = `<div class="feedback correct">Benar!</div>`;
+                    if (element && element.classList.contains('btn-option')) element.classList.add('correct');
+                } else {
+                    const { verb, form } = currentQuestion;
+                    const explanation = `Salah. Bentuk <strong>${form.toUpperCase()}</strong> dari <strong class="font-mono">${verb.masu}</strong> adalah <strong class="font-mono text-white">${correctAnswer}</strong>.`;
+                    feedbackContainer.innerHTML = `<div class="feedback incorrect">${explanation}</div>`;
+                    if (element && element.classList.contains('btn-option')) {
+                        element.classList.add('incorrect');
+                        const correctBtn = document.querySelector(`.btn-option[data-answer="${CSS.escape(correctAnswer)}"]`);
+                        if(correctBtn) correctBtn.classList.add('correct');
+                    }
+                }
+
+                setTimeout(() => {
+                    const nextIndex = (questionIndex + 1) % totalQuestions;
+                    generateQuestionAtIndex(nextIndex);
+                }, 2500);
+            }
+
+            function updateProgress() {
+                progressText.textContent = `Soal ${questionIndex + 1} / ${totalQuestions}`;
+            }
+
+            function quitQuiz() {
+                quizScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+                feedbackContainer.innerHTML = '';
+            }
+            
+            function handleSelectAll(allCheckboxId, container) {
+                const allCheckbox = document.getElementById(allCheckboxId);
+                const checkboxes = container.querySelectorAll('input[type="checkbox"]:not(#' + allCheckboxId + ')');
+                allCheckbox.addEventListener('change', () => checkboxes.forEach(cb => cb.checked = allCheckbox.checked));
+                container.addEventListener('change', e => {
+                    if (e.target.id !== allCheckboxId) {
+                        allCheckbox.checked = Array.from(checkboxes).every(cb => cb.checked);
+                    }
+                });
+            }
+
+            startBtn.addEventListener('click', startQuiz);
+            quitBtn.addEventListener('click', quitQuiz);
+            handleSelectAll('group-all', verbGroupsContainer);
+            handleSelectAll('form-all', verbFormsContainer);
+            handleSelectAll('type-all', quizTypesContainer);
+            
+            document.getElementById('group-all').dispatchEvent(new Event('change'));
+            document.getElementById('form-all').dispatchEvent(new Event('change'));
+            document.getElementById('type-all').dispatchEvent(new Event('change'));
+
+            loadData();
+        });
+    </script>
+</body>
+</html>
+
